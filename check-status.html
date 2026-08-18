@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Check Application Status</title>
+
+<link rel="stylesheet"
+href="style.css">
+
+<style>
+
+.status-page{
+
+    min-height:calc(100vh - 80px);
+
+    padding:25px 18px;
+
+}
+
+.status-card{
+
+    width:100%;
+
+    max-width:600px;
+
+    margin:0 auto 18px;
+
+    background:#ffffff;
+
+    border-radius:14px;
+
+    padding:22px;
+
+    box-shadow:0 6px 20px rgba(0,0,0,0.08);
+
+}
+
+.status-card h3{
+
+    margin:0 0 10px;
+
+    color:#555;
+
+    font-size:15px;
+
+}
+
+.status-value{
+
+    margin:0;
+
+    color:#123A63;
+
+    font-size:21px;
+
+    font-weight:bold;
+
+    word-break:break-word;
+
+}
+
+.status-badge{
+
+    display:inline-block;
+
+    padding:10px 16px;
+
+    border-radius:20px;
+
+    background:#fff4d6;
+
+    color:#8a6500;
+
+    font-size:16px;
+
+}
+
+.comment-card{
+
+    display:none;
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<header>
+
+<div class="top-bar">
+
+<div class="logo-area">
+
+<div class="programme-name">
+
+<h2>
+Umkhanyakude District
+</h2>
+
+<p>
+Bursary Programme
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+</header>
+
+
+
+<div class="application-step-header">
+
+<h2>
+Application Status
+</h2>
+
+</div>
+
+
+
+<main class="status-page">
+
+
+<!-- ========================== -->
+<!-- REFERENCE NUMBER -->
+<!-- ========================== -->
+
+<div class="status-card">
+
+<h3>
+Reference Number
+</h3>
+
+<h2
+class="status-value"
+id="referenceNumber">
+
+Loading...
+
+</h2>
+
+</div>
+
+
+
+<!-- ========================== -->
+<!-- CURRENT STATUS -->
+<!-- ========================== -->
+
+<div class="status-card">
+
+<h3>
+Current Status
+</h3>
+
+<h2
+class="status-value"
+id="applicationStatus">
+
+Loading...
+
+</h2>
+
+</div>
+
+
+
+<!-- ========================== -->
+<!-- LAST UPDATED -->
+<!-- ========================== -->
+
+<div class="status-card">
+
+<h3>
+Last Updated
+</h3>
+
+<h2
+class="status-value"
+id="lastUpdated">
+
+Loading...
+
+</h2>
+
+</div>
+
+
+
+<!-- ========================== -->
+<!-- ADMINISTRATOR COMMENT -->
+<!-- ========================== -->
+
+<div
+class="status-card comment-card"
+id="adminCommentCard">
+
+<h3>
+Administrator Comment
+</h3>
+
+<p
+class="status-value"
+id="adminComment">
+
+</p>
+
+</div>
+
+
+
+<!-- ========================== -->
+<!-- LOGOUT -->
+<!-- ========================== -->
+
+<div
+style="
+max-width:600px;
+margin:25px auto 0;
+">
+
+<a
+href="logout.html"
+class="next-button"
+style="
+text-decoration:none;
+text-align:center;
+display:block;
+">
+
+Logout
+
+</a>
+
+</div>
+
+
+</main>
+
+
+
+<script type="module">
+
+import {
+    doc,
+    onSnapshot
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+
+import {
+    db
+} from "./firebase-config.js";
+
+
+/*====================================*
+* CHECK STATUS
+*====================================*/
+
+const loggedInUser =
+JSON.parse(
+    localStorage.getItem("loggedInUser")
+);
+
+
+if(!loggedInUser){
+
+    window.location.href =
+    "login.html";
+
+}
+
+
+/*====================================*
+* ELEMENTS
+*====================================*/
+
+const referenceNumber =
+document.getElementById(
+    "referenceNumber"
+);
+
+
+const applicationStatus =
+document.getElementById(
+    "applicationStatus"
+);
+
+
+const lastUpdated =
+document.getElementById(
+    "lastUpdated"
+);
+
+
+const adminCommentCard =
+document.getElementById(
+    "adminCommentCard"
+);
+
+
+const adminComment =
+document.getElementById(
+    "adminComment"
+);
+
+
+/*====================================*
+* FIRESTORE APPLICATION
+*====================================*/
+
+const applicationReference =
+doc(
+    db,
+    "applications",
+    loggedInUser.email
+);
+
+
+/*====================================*
+* LIVE APPLICATION STATUS
+*====================================*/
+
+onSnapshot(
+
+    applicationReference,
+
+    function(snapshot){
+
+        if(!snapshot.exists()){
+
+            referenceNumber.textContent =
+            "Not Available";
+
+            applicationStatus.textContent =
+            "Application not found.";
+
+            lastUpdated.textContent =
+            "Not Available";
+
+            return;
+
+        }
+
+
+        const application =
+        snapshot.data();
+
+
+        /*==============================
+        REFERENCE NUMBER
+        ==============================*/
+
+        referenceNumber.textContent =
+        application.referenceNumber ||
+        "Not Available";
+
+
+        /*==============================
+        CURRENT STATUS
+        ==============================*/
+
+        let displayStatus =
+        "Submitted — Pending Review";
+
+
+        if(
+            application.status ===
+            "Approved"
+        ){
+
+            displayStatus =
+            "Approved";
+
+        }
+
+
+        else if(
+            application.status ===
+            "Conditionally Approved"
+        ){
+
+            displayStatus =
+            "Conditionally Approved";
+
+        }
+
+
+        else if(
+            application.status ===
+            "Pending"
+        ){
+
+            displayStatus =
+            "Pending";
+
+        }
+
+
+        else if(
+            application.status ===
+            "Rejected"
+        ){
+
+            displayStatus =
+            "Rejected";
+
+        }
+
+
+        else{
+
+            displayStatus =
+            "Submitted — Pending Review";
+
+        }
+
+
+        applicationStatus.textContent =
+        displayStatus;
+
+
+        /*==============================
+        LAST UPDATED
+        ==============================*/
+
+        let updateDate;
+
+
+        if(application.updatedDate){
+
+            updateDate =
+            application.updatedDate;
+
+        }
+
+
+        else if(application.submittedDate){
+
+            updateDate =
+            application.submittedDate;
+
+        }
+
+
+        else if(application.createdDate){
+
+            updateDate =
+            application.createdDate;
+
+        }
+
+
+        if(updateDate){
+
+            lastUpdated.textContent =
+            new Date(
+                updateDate
+            ).toLocaleString();
+
+        }
+
+        else{
+
+            lastUpdated.textContent =
+            "Not Available";
+
+        }
+
+
+        /*==============================
+        ADMINISTRATOR COMMENT
+        ==============================*/
+
+        if(
+            application.adminComment &&
+            application.adminComment.trim() !== ""
+        ){
+
+            adminComment.textContent =
+            application.adminComment;
+
+
+            adminCommentCard.style.display =
+            "block";
+
+        }
+
+        else{
+
+            adminComment.textContent =
+            "";
+
+
+            adminCommentCard.style.display =
+            "none";
+
+        }
+
+    },
+
+
+    function(error){
+
+        console.error(
+            "Firebase status error:",
+            error
+        );
+
+
+        applicationStatus.textContent =
+        "Unable to load application status.";
+
+    }
+
+);
+
+</script>
+
+
+</body>
+
+</html>
+
+
+
+
+
+

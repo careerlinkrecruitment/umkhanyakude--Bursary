@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Administrator Dashboard</title>
+
+<link rel="stylesheet"
+href="style.css">
+
+</head>
+
+
+<body>
+
+
+<header>
+
+<div class="top-bar">
+
+<div class="programme-name">
+
+<h2>
+Umkhanyakude District
+</h2>
+
+<p>
+Bursary Administration
+</p>
+
+</div>
+
+</div>
+
+</header>
+
+
+
+<main>
+
+
+<!-- ========================== -->
+<!-- RECEIVED APPLICATIONS -->
+<!-- ========================== -->
+
+<div
+class="application-form-card"
+id="applicationsSection">
+
+<h2>
+Received Applications
+</h2>
+
+<p>
+Submitted bursary applications will appear below.
+</p>
+
+<hr>
+
+
+<div
+id="firebaseMessage"
+style="
+background:#f5f7fa;
+padding:12px;
+border-radius:8px;
+margin-bottom:15px;
+">
+
+Connecting to Firebase...
+
+</div>
+
+
+<div id="applicationsContainer">
+
+<p>
+Loading applications...
+</p>
+
+</div>
+
+</div>
+
+
+
+
+<!-- ========================== -->
+<!-- APPLICATION DETAILS -->
+<!-- ========================== -->
+
+<div
+class="application-form-card"
+id="applicationDetailsSection"
+style="display:none;">
+
+<h2>
+Application Details
+</h2>
+
+
+<div id="applicationDetails">
+</div>
+
+
+<br>
+
+
+<button
+type="button"
+class="back-btn"
+id="backToApplicationsButton">
+
+← Back to Applications
+
+</button>
+
+
+</div>
+
+
+
+</main>
+
+
+
+<!-- ===================================== -->
+<!-- FIREBASE COMPAT SDK -->
+<!-- ===================================== -->
+
+<script src="https://www.gstatic.com/firebasejs/12.17.1/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore-compat.js"></script>
+
+
+
+<script>
+
+/*====================================
+FIREBASE CONFIG
+====================================*/
+
+const firebaseConfig = {
+
+    apiKey:
+    "AIzaSyBqggad-njsNC4jJPbTgmevPnfLJazGD5E",
+
+    authDomain:
+    "umkhanyakude-bursary.firebaseapp.com",
+
+    projectId:
+    "umkhanyakude-bursary",
+
+    storageBucket:
+    "umkhanyakude-bursary.firebasestorage.app",
+
+    messagingSenderId:
+    "397350224558",
+
+    appId:
+    "1:397350224558:web:115c9a1ef27d3765fae33f"
+
+};
+
+
+/*====================================
+INITIALIZE FIREBASE
+====================================*/
+
+firebase.initializeApp(
+    firebaseConfig
+);
+
+
+const db =
+firebase.firestore();
+
+
+
+/*====================================
+ELEMENTS
+====================================*/
+
+const applicationsContainer =
+document.getElementById(
+    "applicationsContainer"
+);
+
+
+const applicationsSection =
+document.getElementById(
+    "applicationsSection"
+);
+
+
+const applicationDetailsSection =
+document.getElementById(
+    "applicationDetailsSection"
+);
+
+
+const applicationDetails =
+document.getElementById(
+    "applicationDetails"
+);
+
+
+const firebaseMessage =
+document.getElementById(
+    "firebaseMessage"
+);
+
+
+const backButton =
+document.getElementById(
+    "backToApplicationsButton"
+);
+
+
+
+/*====================================
+FIREBASE MESSAGE
+====================================*/
+
+function showFirebaseMessage(
+    message,
+    background
+){
+
+    firebaseMessage.textContent =
+    message;
+
+    firebaseMessage.style.background =
+    background || "#f5f7fa";
+
+}
+
+
+
+/*====================================
+LOAD APPLICATIONS
+====================================*/
+
+async function loadApplications(){
+
+    showFirebaseMessage(
+        "Connecting to Firebase..."
+    );
+
+
+    applicationsContainer.innerHTML = `
+
+        <p>
+        Loading applications...
+        </p>
+
+    `;
+
+
+    try{
+
+        const snapshot =
+        await db
+        .collection("applications")
+        .get();
+
+
+        showFirebaseMessage(
+            "Firebase connected. Found " +
+            snapshot.size +
+            " application record(s).",
+            "#e8f7ee"
+        );
+
+
+        applicationsContainer.innerHTML =
+        "";
+
+
+        let foundApplications = 0;
+
+
+        snapshot.forEach(
+        function(applicationDoc){
+
+            const application =
+            applicationDoc.data();
+
+
+            if(
+                application.submitted !== true
+            ){
+
+                return;
+
+            }
+
+
+            foundApplications++;
+
+
+            const card =
+            document.createElement(
+                "div"
+            );
+
+
+            card.className =
+            "dashboard-card";
+
+
+            card.innerHTML = `
+
+                <h3>
+
+                    ${
+                        application.fullNames ||
+                        ""
+                    }
+
+                    ${
+                        application.surname ||
+                        ""
+                    }
+
+                </h3>
+
+
+                <p>
+
+                    <strong>
+                    Reference Number:
+                    </strong>
+
+                    ${
+                        application.referenceNumber ||
+                        "Not Available"
+                    }
+
+                </p>
+
+
+                <p>
+
+                    <strong>
+                    ID Number:
+                    </strong>
+
+                    ${
+                        application.idNumber ||
+                        "Not Available"
+                    }
+
+                </p>
+
+
+                <p>
+
+                    <strong>
+                    Status:
+                    </strong>
+
+                    ${
+                        application.status ||
+                        "Submitted"
+                    }
+
+                </p>
+
+
+                <br>
+
+
+                <button
+                type="button"
+                class="next-button">
+
+                Open Application
+
+                </button>
+
+            `;
+
+
+            const openButton =
+            card.querySelector(
+                "button"
+            );
+
+
+            openButton.addEventListener(
+                "click",
+                function(){
+
+                    openApplication(
+                        applicationDoc.id
+                    );
+
+                }
+            );
+
+
+            applicationsContainer.appendChild(
+                card
+            );
+
+        });
+
+
+        if(
+            foundApplications === 0
+        ){
+
+            applicationsContainer.innerHTML = `
+
+                <p>
+
+                Firebase contains
+                ${snapshot.size}
+                application record(s),
+                but none currently have
+                submitted = true.
+
+                </p>
+
+            `;
+
+        }
+
+    }
+    catch(error){
+
+        showFirebaseMessage(
+            "Firebase connection failed.",
+            "#fdeaea"
+        );
+
+
+        applicationsContainer.innerHTML = `
+
+            <p>
+
+            ❌ Unable to load applications.
+
+            <br><br>
+
+            ${error.message}
+
+            </p>
+
+        `;
+
+    }
+
+}
+
+
+
+/*====================================
+OPEN APPLICATION
+====================================*/
+
+async function openApplication(
+    applicationId
+){
+
+    try{
+
+        const applicationSnapshot =
+        await db
+        .collection("applications")
+        .doc(applicationId)
+        .get();
+
+
+        if(
+            !applicationSnapshot.exists
+        ){
+
+            alert(
+                "Application could not be found."
+            );
+
+            return;
+
+        }
+
+
+        const application =
+        applicationSnapshot.data();
+
+
+        applicationDetails.innerHTML = `
+
+            <h3>
+            Applicant Information
+            </h3>
+
+
+            <p>
+            <strong>Full Names:</strong><br>
+
+            ${
+                application.fullNames ||
+                "Not provided"
+            }
+
+            </p>
+
+
+            <p>
+            <strong>Surname:</strong><br>
+
+            ${
+                application.surname ||
+                "Not provided"
+            }
+
+            </p>
+
+
+            <p>
+            <strong>ID Number:</strong><br>
+
+            ${
+                application.idNumber ||
+                "Not provided"
+            }
+
+            </p>
+
+
+            <p>
+            <strong>Date of Birth:</strong><br>
+
+            ${
+                application.dateOfBirth ||
+                "Not provided"
+            }
+
+            </p>
+
+
+            <p>
+            <strong>Gender:</strong><br>
+
+            ${
+                application.gender ||
+                "Not provided"
+            }
+
+            </p>
+
+
+            <p>
+            <strong>Cellphone:</strong><br>
+
+            ${
+                application.mobileNumber ||
+                "Not provided"
+            }
+
+            </p>
+
+
+            <p>
+            <strong>Relative Contact:</strong><br>
+
+            ${
+                application.relativeNumber ||
+                "Not provided"
+            }
+
+            </p>
+
+
+            <p>
+            <strong>Email:</strong><br>
+
+            ${
+                application.email ||
+                "Not provided"
+            }
+
+            </p>
+
+
+            <hr>
+
+
+            <h3>
+            Academic Information
+            </h3>
+
+
+            <p>
+            <strong>Institution:</strong><br>
+
+            ${
+                application.institution ||
+                "Not provided"
+            }
+
+            </p>
+
+
+            <p>
+            <strong>Qualification:</strong><br>
+
+            ${
+                application.qualification ||
+                "Not provided"
+            }
+
+            </p>
+
+
+            <p>
+            <strong>Student Number:</strong><br>
+
+            ${
+                application.studentNumber ||
+                "Not provided"
+            }
+
+            </p>
+
+
+            <p>
+            <strong>Year of Study:</strong><br>
+
+            ${
+                application.yearOfStudy ||
+                "Not provided"
+            }
+
+            </p>
+
+
+            <hr>
+
+
+            <h3>
+            Application Information
+            </h3>
+
+
+            <p>
+            <strong>Reference Number:</strong><br>
+
+            ${
+                application.referenceNumber ||
+                "Not available"
+            }
+
+            </p>
+
+
+            <p>
+            <strong>Submitted Date:</strong><br>
+
+            ${
+                application.submittedDate
+                ?
+                new Date(
+                    application.submittedDate
+                ).toLocaleString()
+                :
+                "Not available"
+            }
+
+            </p>
+
+
+            <hr>
+
+
+            <h3>
+            Supporting Documents
+            </h3>
+
+
+            <div class="dashboard-card">
+
+                <p>
+                <strong>
+                Certified ID Copy of Applicant
+                </strong>
+                </p>
+
+                <button
+                type="button"
+                class="back-btn"
+                disabled>
+
+                View Document
+
+                </button>
+
+            </div>
+
+
+            <div class="dashboard-card">
+
+                <p>
+                <strong>
+                Certified ID Copy of Parent / Guardian
+                </strong>
+                </p>
+
+                <button
+                type="button"
+                class="back-btn"
+                disabled>
+
+                View Document
+
+                </button>
+
+            </div>
+
+
+            <div class="dashboard-card">
+
+                <p>
+                <strong>
+                Latest Academic / Matric Results
+                </strong>
+                </p>
+
+                <button
+                type="button"
+                class="back-btn"
+                disabled>
+
+                View Document
+
+                </button>
+
+            </div>
+
+
+            <div class="dashboard-card">
+
+                <p>
+                <strong>
+                Proof of Residence
+                </strong>
+
+                <br>
+
+                <small>
+                Optional
+                </small>
+
+                </p>
+
+                <button
+                type="button"
+                class="back-btn"
+                disabled>
+
+                View Document
+
+                </button>
+
+            </div>
+
+
+            <div class="dashboard-card">
+
+                <p>
+                <strong>
+                Admission Letter / Proof of Acceptance
+                </strong>
+
+                <br>
+
+                <small>
+                Optional
+                </small>
+
+                </p>
+
+                <button
+                type="button"
+                class="back-btn"
+                disabled>
+
+                View Document
+
+                </button>
+
+            </div>
+
+
+            <hr>
+
+
+            <h3>
+            Administrator Decision
+            </h3>
+
+
+            <label>
+            Application Status
+            </label>
+
+
+            <select id="adminStatus">
+
+                <option value="Submitted">
+                Submitted
+                </option>
+
+                <option value="Pending">
+                Pending
+                </option>
+
+                <option value="Approved">
+                Approved
+                </option>
+
+                <option value="Conditionally Approved">
+                Conditionally Approved
+                </option>
+
+                <option value="Rejected">
+                Rejected
+                </option>
+
+            </select>
+
+
+            <br><br>
+
+
+            <label>
+            Administrator Comment
+            </label>
+
+
+            <textarea
+            id="adminComment"
+            rows="6"
+            placeholder="Enter administrator comment..."></textarea>
+
+
+            <br><br>
+
+
+            <button
+            type="button"
+            class="next-button"
+            id="updateApplicationButton">
+
+            UPDATE APPLICATION
+
+            </button>
+
+
+            <div
+            id="updateMessage"
+            style="display:none;">
+
+            </div>
+
+        `;
+
+
+        document.getElementById(
+            "adminStatus"
+        ).value =
+
+        application.status ||
+        "Submitted";
+
+
+        document.getElementById(
+            "adminComment"
+        ).value =
+
+        application.adminComment ||
+        "";
+
+
+        document.getElementById(
+            "updateApplicationButton"
+        ).addEventListener(
+            "click",
+            function(){
+
+                updateApplication(
+                    applicationId
+                );
+
+            }
+        );
+
+
+        applicationsSection.style.display =
+        "none";
+
+
+        applicationDetailsSection.style.display =
+        "block";
+
+
+        window.scrollTo(
+            0,
+            0
+        );
+
+    }
+    catch(error){
+
+        alert(
+            "Unable to open application: " +
+            error.message
+        );
+
+    }
+
+}
+
+
+
+/*====================================
+UPDATE APPLICATION
+====================================*/
+
+async function updateApplication(
+    applicationId
+){
+
+    const newStatus =
+    document.getElementById(
+        "adminStatus"
+    ).value;
+
+
+    const newComment =
+    document.getElementById(
+        "adminComment"
+    ).value.trim();
+
+
+    try{
+
+        await db
+        .collection("applications")
+        .doc(applicationId)
+        .update({
+
+            status:
+            newStatus,
+
+            adminComment:
+            newComment,
+
+            updatedDate:
+            new Date().toISOString()
+
+        });
+
+
+        const updateMessage =
+        document.getElementById(
+            "updateMessage"
+        );
+
+
+        updateMessage.innerHTML = `
+
+            <p>
+            ✅ Application updated successfully.
+            </p>
+
+        `;
+
+
+        updateMessage.style.display =
+        "block";
+
+
+        setTimeout(
+            function(){
+
+                updateMessage.style.display =
+                "none";
+
+            },
+            3000
+        );
+
+    }
+    catch(error){
+
+        alert(
+            "Unable to update application: " +
+            error.message
+        );
+
+    }
+
+}
+
+
+
+/*====================================
+CLOSE APPLICATION
+====================================*/
+
+function closeApplication(){
+
+    applicationDetailsSection.style.display =
+    "none";
+
+
+    applicationsSection.style.display =
+    "block";
+
+
+    loadApplications();
+
+
+    window.scrollTo(
+        0,
+        0
+    );
+
+}
+
+
+backButton.addEventListener(
+    "click",
+    closeApplication
+);
+
+
+
+/*====================================
+START
+====================================*/
+
+loadApplications();
+
+</script>
+
+
+</body>
+
+</html>

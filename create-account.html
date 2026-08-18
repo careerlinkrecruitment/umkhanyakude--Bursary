@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Create Student Account</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<header class="header">
+
+<div class="logo-area">
+
+<div class="logo">
+
+<svg viewBox="0 0 100 100">
+
+<circle cx="50" cy="50" r="47"
+fill="#123A63"
+stroke="#D4AF37"
+stroke-width="3"/>
+
+<path d="M25 60 L50 35 L75 60"
+fill="none"
+stroke="white"
+stroke-width="5"/>
+
+<rect x="35"
+y="60"
+width="30"
+height="20"
+fill="white"/>
+
+</svg>
+
+</div>
+
+<div class="programme-name">
+
+<h2>Umkhanyakude District</h2>
+
+<p>Bursary Programme</p>
+
+</div>
+
+</div>
+
+</header>
+
+<main class="account-page">
+
+<div class="account-card">
+
+<h1>Create Student Account</h1>
+
+<p>
+Create your account to begin your bursary application.
+</p>
+
+<form id="createAccountForm">
+
+<label for="fullName">Full Name</label>
+
+<input
+type="text"
+id="fullName"
+name="fullName"
+placeholder="Enter your full name"
+autocomplete="name"
+required>
+
+
+<label for="idNumber">South African ID Number</label>
+
+<input
+type="text"
+id="idNumber"
+name="idNumber"
+maxlength="13"
+placeholder="13-digit ID Number"
+required>
+
+
+<label for="email">Email Address</label>
+
+<input
+type="email"
+id="email"
+name="email"
+placeholder="example@email.com"
+autocomplete="email"
+required>
+
+
+<label for="cellphone">Cellphone Number</label>
+
+<input
+type="tel"
+id="cellphone"
+name="cellphone"
+placeholder="e.g. 0712345678"
+autocomplete="tel"
+required>
+
+
+<label for="password">Create Password</label>
+
+<input
+type="password"
+id="password"
+name="password"
+placeholder="Create Password"
+autocomplete="new-password"
+required>
+
+
+<label for="confirmPassword">Confirm Password</label>
+
+<input
+type="password"
+id="confirmPassword"
+name="confirmPassword"
+placeholder="Confirm Password"
+autocomplete="new-password"
+required>
+
+
+<div class="terms-box">
+
+<input
+type="checkbox"
+id="agree"
+required>
+
+<label for="agree">
+
+I agree to the Terms & Conditions and Privacy Policy.
+
+</label>
+
+</div>
+
+
+<button
+type="submit"
+id="createAccountBtn"
+class="primary-btn">
+
+CREATE ACCOUNT
+
+</button>
+
+</form>
+
+
+<div class="login-link">
+
+<p>
+
+Already have an account?
+
+<a href="login.html">
+Login
+</a>
+
+</p>
+
+</div>
+
+</div>
+
+</main>
+
+
+<footer>
+
+<p>
+© 2026 Umkhanyakude District Bursary Programme
+</p>
+
+<p>
+Empowering Education. Building Tomorrow.
+</p>
+
+</footer>
+
+
+<!-- SUCCESS MESSAGE -->
+
+<div
+id="successMessage"
+class="success-message"
+style="display:none;">
+
+<div class="success-icon">✅</div>
+
+<h3>Account Created Successfully</h3>
+
+<p>
+Your account is now ready.
+</p>
+
+<p>
+<strong>
+Login to start your bursary application.
+</strong>
+</p>
+
+</div>
+
+
+<!-- ERROR MESSAGE -->
+
+<div
+id="errorMessage"
+class="error-message"
+style="display:none;">
+
+<h3 id="errorTitle"></h3>
+
+</div>
+
+
+<script type="module" src="create-account.js"></script>
+
+</body>
+
+</html>
